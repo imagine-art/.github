@@ -56,5 +56,5 @@ Example clips with exact prompts, price tables, 4-model comparisons, and quickst
 | :--- | :--- |
 | **[Magi 2 API](https://github.com/imagine-art/magi-2-api)** | Long single-take image-to-video with native sound, 4 to 30 s at 1080p |
 | **[Kling 4 API](https://github.com/imagine-art/kling-4-api)** | Up to 30 s of motion with sound at 720p or 1080p |
-| **[Seedance 2.5 API](https://github.com/imagine-art/seedance-2.5-api)** | Multi-shot image-to-video scenes with sound in one call, 3 to 12 s up to 1080p |
-| **[MiniMax H3 API](https://github.com/imagine-art/minimax-h3-api)** | Image-to-video with stereo sound from one image, 3 to 12 s at 768p |
+| **[Seedance 2.5 API](https://github.com/imagine-art/seedance-2.5-api)** | Multi-shot image-to-video scenes with sound in one call, 4 to 30 s up to 1080p |
+| **[MiniMax H3 API](https://github.com/imagine-art/minimax-h3-api)** | Image-to-video with stereo sound from one image, 5 to 15 s at 768p |
