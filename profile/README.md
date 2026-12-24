@@ -1,12 +1,13 @@
 <p align="center">
   <a href="https://oss.imagine.art">
-    <img src="https://raw.githubusercontent.com/imagine-art/.github/main/profile/org-banner.png" alt="ImagineArt Open Source Ecosystem" width="100%" />
+    <img src="https://raw.githubusercontent.com/imagine-art/.github/main/profile/org-banner.webp" alt="ImagineArt Open Source Ecosystem" width="100%" />
   </a>
 </p>
 
 <p align="center">
   <a href="https://www.imagine.art"><img src="https://img.shields.io/badge/website-imagine.art-007ec6?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIvPjxlbGxpcHNlIGN4PSIxMiIgY3k9IjEyIiByeD0iNCIgcnk9IjEwIi8%2BPHBhdGggZD0iTTIgMTJoMjAiLz48L3N2Zz4%3D&amp;logoColor=white" alt="ImagineArt website" /></a>
   <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents"><img src="https://img.shields.io/badge/CreativeWorkshop-200%2B_tools-2c9938?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMyAzaDd2N0gzek0zIDE0aDd2N0gzek0xNCAxNGg3djdoLTd6TTE0IDYuNWg3TTE3LjUgM3Y3Ii8%2BPC9zdmc%2B&amp;logoColor=white" alt="CreativeWorkshop for Agents" /></a>
+  <a href="https://github.com/imagine-art/AnimationReelFarm"><img src="https://img.shields.io/badge/AnimationReelFarm-flagship-7046db?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIj48cmVjdCB4PSIyIiB5PSI0IiB3aWR0aD0iMjAiIGhlaWdodD0iMTYiIHJ4PSIzIi8%2BPHBhdGggZmlsbD0id2hpdGUiIHN0cm9rZT0ibm9uZSIgZD0iTTkgN3YxMGw4LTV6Ii8%2BPC9zdmc%2B" alt="AnimationReelFarm flagship project" /></a>
   <a href="https://platform.imagine.art/?utm_source=github&amp;utm_medium=org-profile&amp;utm_campaign=org-profile&amp;utm_content=intro"><img src="https://img.shields.io/badge/API-get_key-007ec6?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIj48Y2lyY2xlIGN4PSI4IiBjeT0iMTYiIHI9IjUuNSIvPjxwYXRoIGQ9Ik0xMiAxMiAyMiAybS00IDQgMyAzbS02LTEgMiAyIi8%2BPC9zdmc%2B&amp;logoColor=white" alt="Get an ImagineArt API key" /></a>
   <a href="https://oss.imagine.art"><img src="https://img.shields.io/badge/builders-top_100-6e48cc?style=flat&amp;logo=github&amp;logoColor=white" alt="Top 100 Builders" /></a>
   <a href="https://discord.gg/ETFn9MzWvG"><img src="https://img.shields.io/badge/discord-join-5865F2?style=flat&amp;logo=discord&amp;logoColor=white" alt="Join ImagineArt Discord" /></a>
@@ -24,6 +25,7 @@
 | Project | What It Does | Quick Start |
 | :--- | :--- | :--- |
 | **[CreativeWorkshop-for-Agents](https://github.com/imagine-art/CreativeWorkshop-for-Agents)** | **200+ free tools for local media editing** with Claude and other AI agents. Combine tools for photo editing, AI background removal, video compression, audio mastering, 3D meshes, SVG vectors, PDFs &amp; fonts (Apache-2.0). | [Try the setup prompt](https://github.com/imagine-art/CreativeWorkshop-for-Agents#get-started) |
+| **[AnimationReelFarm](https://github.com/imagine-art/AnimationReelFarm)** | Turn an idea or script into a vertical video with narration, images, captions and music. The app runs locally and opens in your browser. | [Install on macOS, Windows or Linux](https://github.com/imagine-art/AnimationReelFarm#run-it-on-your-computer) |
 | **[ImagineArt CLI](https://github.com/imagine-art/cli)** | Official CLI for AI image, video &amp; music generation from your terminal + 1-command MCP setup for Claude Code, Cursor &amp; Codex. | `npx imagineart install` |
 | **[Agent Skills](https://github.com/imagine-art/skills)** | Official Claude Code, Claude, Codex &amp; Cursor plugin + skills for AI image, video, voiceover &amp; SFX generation via ImagineArt MCP. | `npx skills add imagine-art/skills` |
 | **[JavaScript SDK](https://github.com/imagine-art/imagine-js)** | Official zero-dependency TypeScript SDK (`@imagineartofficial/sdk`) for image, video, uploads &amp; workflow apps with polling and retries. | `npm i @imagineartofficial/sdk` |
