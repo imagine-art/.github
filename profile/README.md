@@ -5,10 +5,11 @@
 </p>
 
 <p align="center">
-  <a href="https://oss.imagine.art"><img src="https://img.shields.io/badge/Top_100_Builders-oss.imagine.art-0a0a0b?style=for-the-badge&logo=github&logoColor=white" alt="Live Top 100 Builders" /></a>
-  <a href="https://discord.gg/ETFn9MzWvG"><img src="https://img.shields.io/badge/Discord-Join_10k+_Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join ImagineArt Discord" /></a>
-  <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents"><img src="https://img.shields.io/badge/Flagship_Repo-CreativeWorkshop-7c3aed?style=for-the-badge&logo=sparkles&logoColor=white" alt="CreativeWorkshop-for-Agents" /></a>
-  <a href="https://platform.imagine.art/?utm_source=github&utm_medium=org-profile&utm_campaign=org-profile&utm_content=intro"><img src="https://img.shields.io/badge/API_Keys-platform.imagine.art-18181b?style=for-the-badge" alt="ImagineArt API Platform" /></a>
+  <a href="https://www.imagine.art"><img src="https://img.shields.io/badge/website-imagine.art-007ec6?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIvPjxlbGxpcHNlIGN4PSIxMiIgY3k9IjEyIiByeD0iNCIgcnk9IjEwIi8%2BPHBhdGggZD0iTTIgMTJoMjAiLz48L3N2Zz4%3D&amp;logoColor=white" alt="ImagineArt website" /></a>
+  <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents"><img src="https://img.shields.io/badge/CreativeWorkshop-200%2B_tools-2c9938?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMyAzaDd2N0gzek0zIDE0aDd2N0gzek0xNCAxNGg3djdoLTd6TTE0IDYuNWg3TTE3LjUgM3Y3Ii8%2BPC9zdmc%2B&amp;logoColor=white" alt="CreativeWorkshop for Agents" /></a>
+  <a href="https://platform.imagine.art/?utm_source=github&amp;utm_medium=org-profile&amp;utm_campaign=org-profile&amp;utm_content=intro"><img src="https://img.shields.io/badge/API-get_key-007ec6?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIj48Y2lyY2xlIGN4PSI4IiBjeT0iMTYiIHI9IjUuNSIvPjxwYXRoIGQ9Ik0xMiAxMiAyMiAybS00IDQgMyAzbS02LTEgMiAyIi8%2BPC9zdmc%2B&amp;logoColor=white" alt="Get an ImagineArt API key" /></a>
+  <a href="https://oss.imagine.art"><img src="https://img.shields.io/badge/builders-top_100-6e48cc?style=flat&amp;logo=github&amp;logoColor=white" alt="Top 100 Builders" /></a>
+  <a href="https://discord.gg/ETFn9MzWvG"><img src="https://img.shields.io/badge/discord-join-5865F2?style=flat&amp;logo=discord&amp;logoColor=white" alt="Join ImagineArt Discord" /></a>
 </p>
 
 <p align="center">
@@ -22,8 +23,8 @@
 
 | Project | What It Does | Quick Start |
 | :--- | :--- | :--- |
-| **[CreativeWorkshop-for-Agents](https://github.com/imagine-art/CreativeWorkshop-for-Agents)** | **Every graphics &amp; creative tool on Earth in one free, offline AI toolbox** for Claude, AI agents, designers &amp; developers. 343+ utilities composable into 35M+ workflows across photo editing, AI background removal, video compression, audio mastering, 3D meshes, SVG vectors, PDFs &amp; fonts (Apache-2.0). | Copy the 2-step prompt in the README into Claude |
-| **[ImagineArt CLI](https://github.com/imagine-art/cli)** | Official CLI for AI image, video &amp; music generation from your terminal + 1-command MCP setup for Claude Code, Cursor &amp; Codex. | `npx imagineart` |
+| **[CreativeWorkshop-for-Agents](https://github.com/imagine-art/CreativeWorkshop-for-Agents)** | **200+ free tools for local media editing** with Claude and other AI agents. Combine tools for photo editing, AI background removal, video compression, audio mastering, 3D meshes, SVG vectors, PDFs &amp; fonts (Apache-2.0). | [Try the setup prompt](https://github.com/imagine-art/CreativeWorkshop-for-Agents#get-started) |
+| **[ImagineArt CLI](https://github.com/imagine-art/cli)** | Official CLI for AI image, video &amp; music generation from your terminal + 1-command MCP setup for Claude Code, Cursor &amp; Codex. | `npx imagineart install` |
 | **[Agent Skills](https://github.com/imagine-art/skills)** | Official Claude Code, Claude, Codex &amp; Cursor plugin + skills for AI image, video, voiceover &amp; SFX generation via ImagineArt MCP. | `npx skills add imagine-art/skills` |
 | **[JavaScript SDK](https://github.com/imagine-art/imagine-js)** | Official zero-dependency TypeScript SDK (`@imagineartofficial/sdk`) for image, video, uploads &amp; workflow apps with polling and retries. | `npm i @imagineartofficial/sdk` |
 
@@ -35,16 +36,16 @@ We are building an open-source ecosystem incubated directly with ImagineArt engi
 
 | Tier / Perk | What Builders Unlock |
 | :--- | :--- |
-| **Live Top 100 Recognition** | Permanent public spot on **[oss.imagine.art](https://oss.imagine.art)** and upcoming official **imagine.art** Open-Source Wall |
-| **Free API Credit Packs** | Redeem builder points from merged PRs (`50` to `2,000 pts` by impact), confirmed bug reports (`+150 pts`), and active referrals (`+150 pts`) |
-| **Exclusive Merch Drops** | Limited-edition ImagineArt studio merch shipped to active contributors and Top 10 Founders |
-| **Career Fast-Track** | Standout engineers, designers, and repo leads fast-track directly to ImagineArt teams |
+| **Live Top 100 Recognition** | Live ranking on **[oss.imagine.art](https://oss.imagine.art)** based on contribution impact |
+| **Free API Credit Packs** | Top 50 builders earn API credits and a certificate. [See how contributions earn points](https://github.com/imagine-art/.github/blob/main/MAINTAINERS.md). |
+| **Exclusive Merch Drops** | Studio merch for the Top 10 and a VIP box for the Top 3 |
+| **Career Fast-Track** | Top 10 builders get fast-track consideration for jobs at ImagineArt |
 | **Idea Incubator** | Pitch new open-source repo ideas in Discord and build them with ImagineArt architecture &amp; launch backing |
 
 **Start in 30 Seconds:**
-1. **Verify Once on Web:** Sign in with GitHub in 1 click at **[oss.imagine.art/verify](https://oss.imagine.art/verify)** to unlock your **`Verified Builder`** badge, **+50 pts**, personal **referral link**, and live profile.
+1. **Verify Once on Web:** Sign in with GitHub at **[oss.imagine.art/verify](https://oss.imagine.art/verify)** and star all ImagineArt repositories to unlock your **`Verified Builder`** badge, **+50 pts**, personal **referral link**, and live profile.
 2. **Join Discord:** Jump into `#oss-start-here` on the official 10,000+ member **[ImagineArt Discord](https://discord.gg/ETFn9MzWvG)** to sync your contributor roles and claim rewards.
-3. **Follow &amp; Ship:** Follow **[github.com/imagine-art](https://github.com/imagine-art)**, grab an open bounty, or pitch a new project in `#idea-incubator`.
+3. **Follow &amp; Ship:** Follow **[github.com/imagine-art](https://github.com/imagine-art)**, [browse open issues](https://github.com/search?q=org%3Aimagine-art+is%3Aissue+is%3Aopen&type=issues), or pitch a new project in `#idea-incubator`.
 
 ---
 
