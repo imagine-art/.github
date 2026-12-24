@@ -36,15 +36,15 @@ We are building an open-source ecosystem incubated directly with ImagineArt engi
 | Tier / Perk | What Builders Unlock |
 | :--- | :--- |
 | **Live Top 100 Recognition** | Permanent public spot on **[oss.imagine.art](https://oss.imagine.art)** and upcoming official **imagine.art** Open-Source Wall |
-| **Free API Credit Packs** | Redeem builder points from merged PRs (`+500 pts`), commits (`+50 pts`), and verified referrals (`+100 pts`) |
+| **Free API Credit Packs** | Redeem builder points from merged PRs (`50` to `2,000 pts` by impact), confirmed bug reports (`+150 pts`), and active referrals (`+150 pts`) |
 | **Exclusive Merch Drops** | Limited-edition ImagineArt studio merch shipped to active contributors and Top 10 Founders |
 | **Career Fast-Track** | Standout engineers, designers, and repo leads fast-track directly to ImagineArt teams |
 | **Idea Incubator** | Pitch new open-source repo ideas in Discord and build them with ImagineArt architecture &amp; launch backing |
 
 **Start in 30 Seconds:**
-1. **Join Discord:** Jump straight into `#oss-start-here` on the official 10,000+ member **[ImagineArt Discord](https://discord.gg/ETFn9MzWvG)**.
-2. **1-Click GitHub Verify:** Click **Authorize GitHub (1 Click)** in `#verify-github` to unlock your **`Verified Builder`** role, **+50 pts**, personal **Referral Code**, and Builder Passport on **[oss.imagine.art](https://oss.imagine.art)**.
-3. **Follow &amp; Star:** Follow **[github.com/imagine-art](https://github.com/imagine-art)**, **star our repos**, grab an open bounty, or pitch a new project in `#idea-incubator`.
+1. **Verify Once on Web:** Sign in with GitHub in 1 click at **[oss.imagine.art/verify](https://oss.imagine.art/verify)** to unlock your **`Verified Builder`** badge, **+50 pts**, personal **referral link**, and live profile.
+2. **Join Discord:** Jump into `#oss-start-here` on the official 10,000+ member **[ImagineArt Discord](https://discord.gg/ETFn9MzWvG)** to sync your contributor roles and claim rewards.
+3. **Follow &amp; Ship:** Follow **[github.com/imagine-art](https://github.com/imagine-art)**, grab an open bounty, or pitch a new project in `#idea-incubator`.
 
 ---
 

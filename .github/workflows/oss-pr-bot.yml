@@ -1,0 +1,273 @@
+name: ImagineArt OSS PR Bot
+
+# Single org-wide reusable workflow for all imagine-art repositories.
+# Handles:
+#   1. Substantive diff-anatomy impact labeling (ignores comment padding and fake tests; never overwrites human labels).
+#   2. One-time onboarding comment for first-time or incomplete-profile contributors with a live auto-updating status badge.
+# Never checks out or executes untrusted fork code (REST API only).
+
+on:
+  workflow_call:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  pr-bot:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Classify impact and check builder verification
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+        shell: python
+        run: |
+          import datetime, json, os, re, urllib.error, urllib.parse, urllib.request
+
+          API = "https://api.github.com"
+          H = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json", "User-Agent": "imagineart-oss-pr-bot/2.0"}
+          repo = os.environ["REPO"]
+          repo_short = repo.rsplit("/", 1)[-1]
+          pr = os.environ.get("PR", "").strip()
+          title = os.environ.get("TITLE", "")
+          author = os.environ.get("PR_AUTHOR", "").strip()
+          author_type = os.environ.get("PR_AUTHOR_TYPE", "").strip()
+
+          if not pr:
+              print("No pull_request number in event context; exiting.")
+              raise SystemExit(0)
+
+          def call(method, path, body=None):
+              req = urllib.request.Request(API + path, headers=H, method=method, data=json.dumps(body).encode() if body is not None else None)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      raw = r.read()
+                      return json.loads(raw) if raw else None
+              except urllib.error.HTTPError as e:
+                  if e.code == 404:
+                      return None
+                  raise
+
+          def paged(path):
+              out, page = [], 1
+              while True:
+                  chunk = call("GET", f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}") or []
+                  out += chunk
+                  if len(chunk) < 100 or page >= 30:
+                      return out
+                  page += 1
+
+          TIERS = ["impact:bounty", "impact:large", "impact:medium", "impact:small", "impact:trivial", "no-points"]
+          TIER_PTS = {
+              "impact:bounty": "2,000 pts",
+              "impact:large": "1,000 pts",
+              "impact:medium": "450 pts",
+              "impact:small": "150 pts",
+              "impact:trivial": "50 pts",
+              "no-points": "0 pts",
+          }
+
+          TAUTOLOGY_RE = re.compile(
+              r"^(?:assert\s+(?:True|1\s*==\s*1|0\s*==\s*0|'[^']*'\s*==\s*'[^']*'|\"[^\"]*\"\s*==\s*\"[^\"]*\")\s*$|"
+              r"pass\s*$|"
+              r"expect\s*\(\s*(?:true|1)\s*\)\s*\.toBe\s*\(\s*(?:true|1)\s*\)\s*;?\s*$)",
+              re.IGNORECASE,
+          )
+          REAL_ASSERT_RE = re.compile(
+              r"\b(?:assert\b|assertEqual|assertRaises|pytest\.raises|expect\s*\(|should\.|self\.assert)",
+              re.IGNORECASE,
+          )
+
+          def is_substantive_line(line):
+              s = line.strip()
+              if not s:
+                  return False
+              if s.startswith(("#", "//", "/*", "*/", "*")) or s in ('"""', "'''", "{", "}", "(", ")", "[", "]"):
+                  return False
+              return True
+
+          def analyze_patch(file_obj, is_test_file):
+              patch = file_obj.get("patch")
+              if not patch:
+                  return int(file_obj.get("additions", 0)), int(file_obj.get("additions", 0)) + int(file_obj.get("deletions", 0)), bool(is_test_file and file_obj.get("additions", 0) >= 8)
+              real_add = 0
+              real_del = 0
+              has_real_assert = False
+              for raw in patch.splitlines():
+                  if raw.startswith(("+++", "---", "@@")):
+                      continue
+                  if raw.startswith("+"):
+                      content = raw[1:]
+                      if not is_substantive_line(content):
+                          continue
+                      if is_test_file:
+                          if TAUTOLOGY_RE.match(content.strip()):
+                              continue
+                          if REAL_ASSERT_RE.search(content):
+                              has_real_assert = True
+                      real_add += 1
+                  elif raw.startswith("-"):
+                      if is_substantive_line(raw[1:]):
+                          real_del += 1
+              return real_add, real_add + real_del, has_real_assert
+
+          # 1. Auto-label by substantive diff anatomy unless a human maintainer already set an impact label.
+          human_labeled = False
+          for ev in paged(f"/repos/{repo}/issues/{pr}/events"):
+              if ev.get("event") == "labeled" and (ev.get("label") or {}).get("name") in TIERS:
+                  if (ev.get("actor") or {}).get("type") != "Bot" and not (ev.get("actor") or {}).get("login", "").endswith("[bot]"):
+                      human_labeled = True
+                      break
+
+          current = [l["name"] for l in (call("GET", f"/repos/{repo}/issues/{pr}") or {}).get("labels", [])]
+          active_tier = next((t for t in TIERS if t in current), None)
+
+          if not human_labeled:
+              CODE = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".go", ".rs", ".sh", ".swift", ".c", ".cc", ".cpp", ".h", ".rb", ".java", ".kt")
+              def is_test(p):
+                  p = p.lower()
+                  return "/tests/" in "/" + p or "/test/" in "/" + p or re.search(r"(^|/)test_[^/]+$|_test\.[a-z]+$|\.test\.[a-z]+$|\.spec\.[a-z]+$", p) is not None
+              def is_code(p):
+                  return p.lower().endswith(CODE)
+
+              files = paged(f"/repos/{repo}/pulls/{pr}/files")
+              code = [f for f in files if is_code(f["filename"]) and not is_test(f["filename"])]
+              tests = [f for f in files if is_code(f["filename"]) and is_test(f["filename"])]
+
+              code_add = code_churn = 0
+              for f in code:
+                  a, ch, _ = analyze_patch(f, False)
+                  code_add += a
+                  code_churn += ch
+
+              test_add = 0
+              has_real_assert = False
+              for f in tests:
+                  a, _, ra = analyze_patch(f, True)
+                  test_add += a
+                  has_real_assert = has_real_assert or ra
+
+              # Check if this repository has a tests/ or test/ folder so repos without test suites aren't penalized.
+              repo_has_tests = bool(tests)
+              if not repo_has_tests:
+                  try:
+                      root_entries = call("GET", f"/repos/{repo}/contents") or []
+                      repo_has_tests = any(
+                          (e.get("name") or "").lower() in ("tests", "test", "__tests__", "spec")
+                          for e in root_entries if isinstance(e, dict)
+                      )
+                  except Exception:
+                      repo_has_tests = True
+
+              new_code = [f for f in code if f["status"] == "added"]
+              new_manifest = any(f["status"] == "added" and re.search(r"(^|/)(block\.json|recipe\.json|SKILL\.md)$", f["filename"]) for f in files)
+              real_tests = bool(tests and test_add >= 5 and has_real_assert)
+
+              if title.strip().lower().startswith(("revert ", 'revert "')):
+                  tier, why = "no-points", "revert"
+              elif not code or code_churn == 0:
+                  tier, why = "impact:trivial", "docs, comments, or config only"
+              elif code_churn <= 6 and not real_tests:
+                  tier, why = "impact:trivial", f"tiny substantive code change ({code_churn} lines)"
+              elif (new_manifest and code_add >= 60 and (real_tests or not repo_has_tests)) or (len(new_code) >= 3 and code_add >= 120 and real_tests):
+                  tier, why = "impact:large", f"new capability ({len(new_code)} new files, +{code_add} code, +{test_add} real test lines)"
+              elif code_churn >= 15 and real_tests:
+                  tier, why = "impact:medium", f"substantive fix with real tests (+{code_add}/{code_churn} code, +{test_add} test lines)"
+              elif not repo_has_tests and code_add >= 80 and len(code) >= 2:
+                  tier, why = "impact:medium", f"multi-file substantive change in repo without test suite (+{code_add} code)"
+              else:
+                  tier, why = "impact:small", f"code change (+{code_add}/{code_churn} code, +{test_add} real test lines, asserts={has_real_assert})"
+
+              for old in current:
+                  if old in TIERS and old != tier:
+                      call("DELETE", f"/repos/{repo}/issues/{pr}/labels/{urllib.parse.quote(old, safe='')}")
+              if tier not in current:
+                  call("POST", f"/repos/{repo}/issues/{pr}/labels", {"labels": [tier]})
+              active_tier = tier
+              print(f"{tier}: {why}")
+          else:
+              print(f"Maintainer label kept: {active_tier}")
+
+          # 2. Check builder verification status on oss.imagine.art (silent for bots, Core Team, and already-verified builders).
+          if not author or author_type == "Bot" or author.endswith("[bot]"):
+              raise SystemExit(0)
+
+          try:
+              status_url = f"https://oss.imagine.art/api/builder-status/{urllib.parse.quote(author)}"
+              req = urllib.request.Request(status_url, headers={"User-Agent": "imagineart-oss-pr-bot/2.0"})
+              with urllib.request.urlopen(req, timeout=8) as r:
+                  st = json.loads(r.read().decode("utf-8"))
+          except Exception as exc:
+              print(f"Builder status lookup skipped (fail-open): {exc}")
+              raise SystemExit(0)
+
+          if st.get("is_internal"):
+              print(f"Internal team member @{author}; skipping onboarding comment.")
+              raise SystemExit(0)
+
+          # Maintainer summary note if author opened >= 3 PRs in last 7 days (salami-slicing check).
+          try:
+              since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).strftime("%Y-%m-%d")
+              sq = urllib.parse.quote(f"repo:{repo} is:pr author:{author} created:>={since}")
+              recent = call("GET", f"/search/issues?q={sq}&per_page=10") or {}
+              recent_n = int(recent.get("total_count", 0))
+              if recent_n >= 3 and os.environ.get("GITHUB_STEP_SUMMARY"):
+                  with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as sf:
+                      sf.write(f"Note for maintainers: @{author} opened {recent_n} PRs in the last 7 days. Check for split PRs before merge (https://github.com/imagine-art/.github/blob/main/MAINTAINERS.md).\n")
+          except Exception:
+              pass
+
+          MARKER = "<!-- imagineart-oss-verify -->"
+          comments = paged(f"/repos/{repo}/issues/{pr}/comments")
+          existing = next((c for c in comments if MARKER in (c.get("body") or "")), None)
+
+          pts_label = TIER_PTS.get(active_tier or "impact:small", "150 pts")
+          tier_str = f"`{active_tier}` (`+{pts_label}` on merge)" if active_tier and active_tier != "no-points" else "`no-points`"
+          author_q = urllib.parse.quote(author)
+          verify_link = f"https://oss.imagine.art/verify?from=pr&repo={urllib.parse.quote(repo_short)}&pr={urllib.parse.quote(str(pr))}"
+          live_badge = f"[![ImagineArt Builder Status](https://oss.imagine.art/badge/{author_q}.svg?mode=pr)]({verify_link})"
+          rules_link = "https://github.com/imagine-art/.github/blob/main/MAINTAINERS.md"
+
+          if st.get("verified") and st.get("profile_complete"):
+              if not existing:
+                  print(f"@{author} is already fully verified; staying silent.")
+                  raise SystemExit(0)
+              body = (
+                  f"{MARKER}\n"
+                  f"{live_badge}\n\n"
+                  f"Thanks for verifying, @{author}! This PR is labeled {tier_str} and will count automatically on [oss.imagine.art](https://oss.imagine.art) once merged."
+              )
+          elif st.get("verified"):
+              body = (
+                  f"{MARKER}\n"
+                  f"{live_badge}\n\n"
+                  f"Thanks for the PR, @{author}! This PR is currently labeled {tier_str} ([scoring rules]({rules_link})).\n\n"
+                  "Finish your one-time setup at **https://oss.imagine.art/profile** so this PR counts toward your Top 100 rewards and certificate."
+              )
+          else:
+              body = (
+                  f"{MARKER}\n"
+                  f"{live_badge}\n\n"
+                  f"Thanks for contributing to ImagineArt, @{author}! This PR is currently labeled {tier_str} ([scoring rules]({rules_link})).\n\n"
+                  f"Complete the quick one-time verification at **{verify_link}** to get this PR counted on the ImagineArt Open-Source Top 100 and unlock API credits, badges, and certificates. Once done, all future PRs across `github.com/imagine-art` count automatically."
+              )
+
+          if existing:
+              if (existing.get("body") or "").strip() != body.strip():
+                  call("PATCH", f"/repos/{repo}/issues/comments/{existing['id']}", {"body": body})
+                  print(f"Updated onboarding comment {existing['id']} for @{author}.")
+              else:
+                  print(f"Onboarding comment {existing['id']} already up to date.")
+          else:
+              call("POST", f"/repos/{repo}/issues/{pr}/comments", {"body": body})
+              print(f"Posted onboarding comment for @{author}.")
