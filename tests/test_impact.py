@@ -142,3 +142,33 @@ class Writes(unittest.TestCase):
             impact.main()
         self.assertFalse(self.writes)
         onboard.assert_not_called()
+
+    def test_automatic_workflow_labels_verified_head_once(self):
+        e = event()
+        item = self.latest
+        item["user"] = {"type": "User", "login": "builder"}
+
+        def route(method, path, body=None):
+            if "/pulls?" in path:
+                return [item]
+            return self.call(method, path, body)
+
+        with patch.dict(os.environ, GITHUB_REPOSITORY=REPO, GITHUB_EVENT_PATH="event.json"), \
+             patch.object(impact, "call", route), patch.object(impact, "onboard") as onboard, \
+             patch("builtins.open", unittest.mock.mock_open(read_data=json.dumps(e))):
+            impact.main()
+            onboard.assert_called_once_with(REPO, item, "impact:trivial")
+            item["labels"] = [{"name": "impact:trivial"}]
+            self.history = [{"event": "labeled", "label": {"name": "impact:trivial"},
+                             "actor": {"login": "github-actions[bot]"}}]
+            impact.main()
+        self.assertEqual(self.writes, [("POST", f"/repos/{REPO}/issues/31/labels",
+                                        {"labels": ["impact:trivial"]})])
+
+    def test_rescore_changes_only_the_previous_bot_tier(self):
+        self.latest["labels"] = [{"name": "impact:small"}, {"name": "impact:standout"}, {"name": "bug"}]
+        self.history = [{"event": "labeled", "label": {"name": "impact:small"},
+                         "actor": {"login": "github-actions[bot]"}}]
+        self.run_label()
+        self.assertEqual([w[0] for w in self.writes], ["POST", "DELETE"])
+        self.assertTrue(self.writes[1][1].endswith("/impact%3Asmall"))

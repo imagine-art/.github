@@ -49,3 +49,15 @@ A YAML file on its own does not qualify for a large label.
 
 Run `python3 -B -m unittest discover -s tests` here before changing the bot. Pin the action in
 `.github/workflows/oss-pr-bot.yml` to the tested commit containing `actions/pr-impact`.
+
+### Adding a public project
+
+After its first commit, copy the two workflow files from an enrolled repository such as
+[CreativeWorkshop](https://github.com/imagine-art/CreativeWorkshop-for-Agents/tree/main/.github/workflows).
+Keep the filenames `pr-impact-request.yml` and `pr-impact.yml`, the signal name and the
+pinned reusable workflow revision. Copy the impact tiers and `no-points` from the same
+project. Do not enable privileged PR triggers or inherit secrets.
+
+Check the first PR in Actions. The request should complete before the contributor check
+starts. Confirm the label on the PR itself. If a workflow was unavailable, use the
+manual preview above. A green build alone does not confirm that labeling ran.
