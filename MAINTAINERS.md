@@ -28,3 +28,24 @@ Commits earn `0 pts`. Lines of code earn `0 pts`. Only the verified merged outco
 ## Changing a Label After Merge
 
 Labels can be updated anytime, even after merge. [oss.imagine.art](https://oss.imagine.art) picks up label changes automatically on its next sync.
+
+## Operating the impact workflow
+
+The pull request workflow sends a signal with no token permissions. The default branch handles
+the completed run. It matches the fork ID, branch and commit against GitHub's PR API, then
+classifies the diff. Neither workflow checks out PR code or consumes PR artifacts. A fork may
+need normal Actions approval before the signal can run. Resolve merge conflicts first if
+GitHub cannot start the pull request workflow.
+
+For a missed PR, open **Actions → PR impact & contributor check → Run workflow** on the
+default branch. Enter the PR number and leave the preview enabled to check the proposed
+label in the logs. Turn off the preview to fill a missing label. This also works after merge.
+Manual runs do not post onboarding comments or replace existing labels. If a maintainer
+removed a tier, set its replacement manually.
+
+In CreativeWorkshop, a new YAML capability or recipe with an ID matching its path counts as
+a manifest when accompanied by at least 60 substantive code additions and regression tests.
+A YAML file on its own does not qualify for a large label.
+
+Run `python3 -B -m unittest discover -s tests` here before changing the bot. Pin the action in
+`.github/workflows/oss-pr-bot.yml` to the tested commit containing `actions/pr-impact`.
