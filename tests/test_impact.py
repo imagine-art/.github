@@ -1,0 +1,144 @@
+import json
+import os
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "actions/pr-impact"))
+import impact
+
+REPO = "imagine-art/CreativeWorkshop-for-Agents"
+
+
+def file(name, lines):
+    return {"filename": name, "status": "added", "patch": "\n".join("+" + s for s in lines)}
+
+
+def pr():
+    return {"number": 31, "state": "open", "title": "fix", "labels": [],
+            "head": {"sha": "abc", "ref": "branch", "repo": {"id": 5}},
+            "base": {"repo": {"full_name": REPO}}}
+
+
+def event():
+    return {"repository": {"full_name": REPO}, "workflow_run": {
+        "event": "pull_request", "conclusion": "success", "path": impact.SIGNAL,
+        "head_repository": {"id": 5, "owner": {"login": "fork"}},
+        "head_branch": "branch", "head_sha": "abc", "pull_requests": []}}
+
+
+class Classification(unittest.TestCase):
+    def setUp(self):
+        self.code = file("providers/tool/adapter.py", ["do_work()"] * 61)
+        self.tests = file("providers/tool/tests/test_adapter.py", ["self.assertEqual(a, b)"] * 6)
+        self.contract = file("spec/capabilities/color/generate/pattern.yaml",
+                             ["capability: color.generate.pattern"])
+
+    def score(self, *files):
+        return impact.classify(REPO, "Feature", list(files))[0]
+
+    def test_existing_provider_with_contract_or_recipe(self):
+        recipe = file("recipes/color/generate/wallpaper.yaml", ["recipe: color.generate.wallpaper"])
+        for manifest in (self.contract, recipe):
+            self.assertEqual(self.score(self.code, self.tests, manifest), "impact:large")
+
+    def test_tested_fix_and_unrelated_yaml(self):
+        bad = file("recipes/a/b/c.yaml", ["recipe: other.id.here"])
+        self.assertEqual(self.score(self.code, self.tests, bad), "impact:medium")
+        self.assertEqual(self.score(self.code, self.tests), "impact:medium")
+        self.assertEqual(self.score(self.contract), "impact:trivial")
+
+    def test_fake_or_unavailable_tests_do_not_unlock_large(self):
+        for tests in (file("tests/test_x.py", ["assert True"] * 20),
+                      {"filename": "tests/test_y.py", "status": "added", "additions": 100}):
+            self.assertEqual(self.score(self.code, self.contract, tests), "impact:small")
+
+
+class Routing(unittest.TestCase):
+    @patch.object(impact, "paged")
+    def test_empty_association_on_fork(self, api):
+        api.return_value = [pr()]
+        self.assertEqual(impact.resolve(REPO, event())["number"], 31)
+        self.assertIn("head=fork%3Abranch", api.call_args.args[0])
+
+    @patch.object(impact, "paged")
+    def test_stale_mismatched_and_ambiguous_heads(self, api):
+        for key, value in (("sha", "stale"), ("ref", "another"), ("repo", {"id": 6})):
+            item = pr()
+            item["head"][key] = value
+            api.return_value = [item]
+            self.assertIsNone(impact.resolve(REPO, event()))
+        api.return_value = [pr(), pr()]
+        with self.assertRaises(ValueError):
+            impact.resolve(REPO, event())
+
+    @patch.object(impact, "call")
+    def test_invalid_origin(self, api):
+        for field, value in (("event", "push"), ("conclusion", "failure"), ("path", "unknown")):
+            e = event()
+            e["workflow_run"][field] = value
+            self.assertIsNone(impact.resolve(REPO, e))
+        api.assert_not_called()
+
+    @patch.object(impact, "call")
+    def test_manual_number_validation(self, api):
+        with self.assertRaises(ValueError):
+            impact.resolve(REPO, {"repository": {"full_name": REPO}, "inputs": {"number": "1/labels"}})
+        api.assert_not_called()
+
+
+class Writes(unittest.TestCase):
+    def setUp(self):
+        self.latest = pr()
+        self.history = []
+        self.writes = []
+
+    def call(self, method, path, body=None):
+        if method != "GET":
+            self.writes.append((method, path, body))
+        elif "/events?" in path:
+            return self.history
+        elif "/files?" in path:
+            return [file("README.md", ["words"])]
+        elif path.endswith("/contents"):
+            return []
+        else:
+            return self.latest
+
+    def run_label(self, **opts):
+        with patch.object(impact, "call", self.call):
+            impact.label(REPO, pr(), **opts)
+
+    def test_manual_override_and_removal(self):
+        for action in ("labeled", "unlabeled"):
+            self.history = [{"event": action, "label": {"name": "impact:large"}, "actor": {"login": "person"}}]
+            self.run_label()
+        self.assertFalse(self.writes)
+
+    def test_dry_run_and_head_change(self):
+        self.run_label(dry_run=True)
+        self.latest["head"]["sha"] = "new"
+        with self.assertRaises(ValueError):
+            self.run_label()
+        self.assertFalse(self.writes)
+
+    def test_backfill_only_adds_missing_tier(self):
+        self.latest["labels"] = [{"name": "bug"}]
+        self.run_label(missing_only=True)
+        self.assertEqual([w[2] for w in self.writes], [{"labels": ["impact:trivial"]}])
+        self.latest["labels"].append({"name": "impact:large"})
+        self.history = [{"event": "labeled", "label": {"name": "impact:large"},
+                         "actor": {"login": "github-actions[bot]"}}]
+        self.run_label(missing_only=True)
+        self.assertEqual(len(self.writes), 1)
+
+    @patch.object(impact, "onboard")
+    def test_manual_runs_never_message_contributors(self, onboard):
+        e = {"repository": {"full_name": REPO}, "inputs": {"number": "31"}}
+        with patch.dict(os.environ, GITHUB_REPOSITORY=REPO, GITHUB_EVENT_PATH="event.json"), \
+             patch.object(impact, "call", self.call), \
+             patch("builtins.open", unittest.mock.mock_open(read_data=json.dumps(e))):
+            impact.main()
+        self.assertFalse(self.writes)
+        onboard.assert_not_called()

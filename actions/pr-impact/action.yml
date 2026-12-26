@@ -1,0 +1,7 @@
+name: Classify pull request impact
+description: Read pull request metadata, preserve maintainer overrides and check contributor status.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python3 -I "$GITHUB_ACTION_PATH/impact.py"
