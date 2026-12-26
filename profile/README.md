@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <strong>Open-source creative tools, AI agent toolboxes, model APIs, CLI, MCP server, and SDKs by <a href="https://www.imagine.art">ImagineArt</a>.</strong><br />
-  Hand over world-class graphics &amp; media engines to Claude and AI agents, ship PRs with our 10,000+ builder community, and climb the <a href="https://oss.imagine.art">Live Top 100 Leaderboard</a>.
+  <strong><a href="https://www.imagine.art">ImagineArt</a> builds open-source tools for AI image generation, video creation, audio editing and creative automation.</strong><br />
+  Build with our APIs, SDKs, CLI and MCP server for Claude, Codex and Cursor.
 </p>
 
 ---
