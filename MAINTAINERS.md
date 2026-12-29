@@ -3,7 +3,8 @@
 [OSS Hub](https://oss.imagine.art/) credits the author of each eligible merged PR
 in a public ImagineArt repository. The [GitHub workflow](.github/workflows/oss-pr-bot.yml)
 proposes a tier. Maintainers review the label and can correct it after merge.
-Commits, lines changed and co-author trailers do not earn separate points.
+Commits, lines changed and co-author trailers do not earn separate points. A PR shipped
+inside a combined commit earns points through its [`batch-merged` label](#impact-labels).
 Preserve Git authorship for everyone whose work is included.
 
 ## Impact labels
@@ -16,12 +17,19 @@ Preserve Git authorship for everyone whose work is included.
 | `impact:small` | 150, 150, 75, 75, then 25 each per UTC day | Focused improvement or a tested new standalone recipe |
 | `impact:trivial` | 50, 50, 25, 25, then 10 each per UTC week | Typo, documentation, configuration or minor adjustment |
 | `no-points` | 0 | Spam, duplicate, revert or redundant part of an artificially split change |
+| `batch-merged` | By its impact label | Closed PR whose work shipped in a combined commit |
 
 Count merges by author across all public ImagineArt repositories. The daily
 counter resets at 00:00 UTC. The weekly counter resets Monday at 00:00 UTC.
 Small and trivial counts are independent. The other three tiers have no volume
 discount. Six trivial merges in the same week earn 170 points. A small or higher
 merge qualifies for reward thresholds even when its points are reduced.
+
+**Combined commits.** When a maintainer ships several PRs in one commit, GitHub shows
+the originals as closed. Give each original its own impact label and `batch-merged`.
+It then scores for its author by that label and its closing time, exactly like a
+separate merge. There is no extra batch award. Mark the combined PR `no-points` so the
+same work never counts twice. This covers PRs closed since the December 24 rollout.
 
 **Earlier contributions.** Each eligible PR merged before the impact rollout on
 December 24, 2026 at 08:39:58 UTC earns the higher of 500 points and its tier's
@@ -90,8 +98,8 @@ Run `python3 -B -m unittest discover -s tests` here before changing the bot. Pin
 After its first commit, copy the two workflow files from an enrolled repository such as
 [CreativeWorkshop](https://github.com/imagine-art/CreativeWorkshop-for-Agents/tree/main/.github/workflows).
 Keep the filenames `pr-impact-request.yml` and `pr-impact.yml`, the signal name and the
-pinned reusable workflow revision. Copy the impact tiers and `no-points` from the same
-project. Do not enable privileged PR triggers or inherit secrets.
+pinned reusable workflow revision. Copy the impact tiers, `no-points` and `batch-merged` from
+the same project. Do not enable privileged PR triggers or inherit secrets.
 
 Check the first PR in Actions. The request should complete before the contributor check
 starts. Confirm the label on the PR itself. If a workflow was unavailable, use the
