@@ -98,6 +98,9 @@ A YAML file on its own does not qualify for a large label.
 Run `python3 -B -m unittest discover -s tests` here before changing the bot. Pin the action in
 `.github/workflows/oss-pr-bot.yml` to the tested commit containing `actions/pr-impact`.
 
+The hourly check needs a `schedule` trigger in each repository's `pr-impact.yml`, an `if` that
+allows it, and a pin to a revision of `oss-pr-bot.yml` that supports it.
+
 ### Adding a public project
 
 After its first commit, copy the two workflow files from an enrolled repository such as
