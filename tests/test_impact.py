@@ -172,3 +172,45 @@ class Writes(unittest.TestCase):
         self.run_label()
         self.assertEqual([w[0] for w in self.writes], ["POST", "DELETE"])
         self.assertTrue(self.writes[1][1].endswith("/impact%3Asmall"))
+
+class RecipeReview(unittest.TestCase):
+    path = "recipes/video/review/summary.yaml"
+    prefix = ["recipe: video.review.summary", "version: 1.0.0", "summary: Check the clip."]
+
+    def test_linear_and_named_recipes_are_small(self):
+        linear = ["input: Video", "output: Image", "steps:",
+                  "  - video.frames.thumbnail: {}", "  - image.format.convert: { format: webp }"]
+        named = ["inputs: { clip: Video }", "outputs:", "  report: { type: Data, from: $check }",
+                 "steps:", "  frame: { use: video.frames.thumbnail@1, in: $inputs.clip }",
+                 "  check: { use: image.analyze.properties, in: $frame }"]
+        simple = ["input: Video", "output: Image", "steps:",
+                  "  - video.frames.thumbnail@1", "  - image.format.convert"]
+        for body in (linear, named, simple):
+            recipe = file(self.path, self.prefix + body)
+            self.assertEqual(impact.classify(REPO, "Workflow", [recipe])[0], "impact:small")
+            self.assertEqual(impact.classify("imagine-art/other", "Workflow", [recipe])[0], "impact:trivial")
+            self.assertEqual(impact.classify(REPO, "Revert workflow", [recipe])[0], "no-points")
+            self.assertEqual(impact.classify(REPO, "Workflow", [dict(recipe, status="modified")])[0], "impact:trivial")
+            self.assertEqual(impact.classify(REPO, "Workflow", [dict(recipe, filename="recipes/x/y/z.yaml")])[0],
+                             "impact:trivial")
+
+    def test_partial_or_unrelated_files_do_not_qualify(self):
+        one = ["input: Video", "output: Image", "steps:", "  - video.frames.thumbnail: {}"]
+        for body in [[], one, one + ["  # - image.format.convert: {}"], one + [one[-1]],
+                     one + ["  - unrelated: {}"], one + ["metadata:", "  - image.format.convert: {}"]]:
+            candidate = file(self.path, self.prefix + body)
+            self.assertEqual(impact.classify(REPO, "Workflow", [candidate])[0], "impact:trivial")
+        other = file("spec/capabilities/video/review/summary.yaml", ["capability: video.review.summary"])
+        self.assertEqual(impact.classify(REPO, "Other", [other, file(self.path, one)])[0], "impact:trivial")
+
+    def test_onboarding_displays_ranges_and_exclusions(self):
+        with patch.object(impact.urllib.request, "urlopen") as response, patch.object(impact, "paged", return_value=[]), \
+                patch.object(impact, "call", return_value={}) as api:
+            response.return_value.__enter__.return_value.read.return_value = b"{}"
+            for label, hint in [("impact:small", "25 to 150"), ("impact:trivial", "10 to 50"),
+                                ("impact:medium", "450"), ("no-points", "no-points")]:
+                impact.onboard(REPO, {"user": {"type": "User", "login": "builder"}, "number": 17}, label)
+                body = api.call_args.args[2]["body"]
+                self.assertIn(hint, body)
+                self.assertNotIn("Top 100", body)
+                self.assertNotIn("+150 pts", body)

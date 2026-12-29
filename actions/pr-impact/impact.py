@@ -63,8 +63,8 @@ TIER_PTS = {
     "impact:bounty": "2,000 pts",
     "impact:large": "1,000 pts",
     "impact:medium": "450 pts",
-    "impact:small": "150 pts",
-    "impact:trivial": "50 pts",
+    "impact:small": "25 to 150 points per PR, based on daily merges",
+    "impact:trivial": "10 to 50 points per PR, based on weekly merges",
     "no-points": "0 pts",
 }
 
@@ -128,6 +128,35 @@ def workshop_manifest(files):
     return False
 
 
+def standalone_recipe(files):
+    """Recognize multi-operation recipe candidates from the diff. Maintainers check outputs."""
+    for f in files:
+        if not f["filename"].startswith("recipes/") or not workshop_manifest([f]):
+            continue
+        lines = [line[1:] for line in f["patch"].splitlines() if line.startswith("+")]
+        fields = {line.split(":", 1)[0] for line in lines if ":" in line and not line.startswith(" ")}
+        if not (fields & {"input", "inputs"} and fields & {"output", "outputs"} and "steps" in fields):
+            continue
+        operations = set()
+        in_steps = False
+        for line in lines:
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if not line.startswith(" "):
+                in_steps = line.split("#", 1)[0].strip() == "steps:"
+                continue
+            if not in_steps:
+                continue
+            # Both supported layouts are plain text. Never load or execute PR content here.
+            linear = re.match(r"^  - +([\w-]+(?:\.[\w-]+)+)(?:@\d+)?\s*(?::|#|$)", line)
+            named = re.match(r"^  [\w-]+:\s*\{\s*use:\s*([\w-]+(?:\.[\w-]+)+)(?:@\d+)?\s*[,}]", line)
+            if linear or named:
+                operations.add((linear or named).group(1))
+        if len(operations) >= 2:
+            return True
+    return False
+
+
 def classify(repo, title, files, repo_has_tests=True):
     CODE = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".go", ".rs", ".sh", ".swift", ".c", ".cc", ".cpp", ".h", ".rb", ".java", ".kt")
     def is_test(p):
@@ -161,6 +190,8 @@ def classify(repo, title, files, repo_has_tests=True):
     manifest_ready = new_manifest and (real_tests or not repo_has_tests)
     if title.strip().lower().startswith(("revert ", 'revert "')):
         tier, why = "no-points", "revert"
+    elif not code and workshop and standalone_recipe(files):
+        tier, why = "impact:small", "new multi-step recipe, verify outputs before merge"
     elif not code or code_churn == 0:
         tier, why = "impact:trivial", "docs, comments, or config only"
     elif code_churn <= 6 and not real_tests:
@@ -249,8 +280,10 @@ def onboard(repo, pr, active_tier):
     comments = paged(f"/repos/{repo}/issues/{pr}/comments")
     existing = next((c for c in comments if (c.get("user") or {}).get("login") == "github-actions[bot]" and MARKER in (c.get("body") or "")), None)
 
-    pts_label = TIER_PTS.get(active_tier or "impact:small", "150 pts")
-    tier_str = f"`{active_tier}` (`+{pts_label}` on merge)" if active_tier and active_tier != "no-points" else "`no-points`"
+    if active_tier and active_tier != "no-points":
+        tier_str = f"`{active_tier}` ({TIER_PTS[active_tier]})"
+    else:
+        tier_str = "`no-points`" if active_tier else "pending review"
     author_q = urllib.parse.quote(author)
     verify_link = f"https://oss.imagine.art/verify?from=pr&repo={urllib.parse.quote(repo_short)}&pr={urllib.parse.quote(str(pr))}"
     live_badge = f"[![ImagineArt Builder Status](https://oss.imagine.art/badge/{author_q}.svg?mode=pr)]({verify_link})"
@@ -263,21 +296,21 @@ def onboard(repo, pr, active_tier):
         body = (
             f"{MARKER}\n"
             f"{live_badge}\n\n"
-            f"Thanks for verifying, @{author}! This PR is labeled {tier_str} and will count automatically on [oss.imagine.art](https://oss.imagine.art) once merged."
+            f"Thanks for verifying, @{author}! Current impact for this PR is {tier_str}. [See how scoring works]({rules_link})."
         )
     elif st.get("verified"):
         body = (
             f"{MARKER}\n"
             f"{live_badge}\n\n"
             f"Thanks for the PR, @{author}! This PR is currently labeled {tier_str} ([scoring rules]({rules_link})).\n\n"
-            "Finish your one-time setup at **https://oss.imagine.art/profile** so this PR counts toward your Top 100 rewards and certificate."
+            "Finish your setup at **https://oss.imagine.art/profile** to see your rank and rewards."
         )
     else:
         body = (
             f"{MARKER}\n"
             f"{live_badge}\n\n"
             f"Thanks for contributing to ImagineArt, @{author}! This PR is currently labeled {tier_str} ([scoring rules]({rules_link})).\n\n"
-            f"Complete the quick one-time verification at **{verify_link}** to get this PR counted on the ImagineArt Open-Source Top 100 and unlock API credits, badges, and certificates. Once done, all future PRs across `github.com/imagine-art` count automatically."
+            f"Verify your GitHub account at **{verify_link}** to join the ImagineArt Top 300 leaderboard. Eligible merges across ImagineArt repositories count toward your score."
         )
 
     if existing:

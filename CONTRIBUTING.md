@@ -1,19 +1,35 @@
 # Contributing to ImagineArt Open Source
 
-Thanks for building with ImagineArt! All public repositories under `github.com/imagine-art` count toward the live **Top 100 Open-Source Builders Leaderboard** at [oss.imagine.art](https://oss.imagine.art).
+[Verify your GitHub account](https://oss.imagine.art/verify) to appear on the
+[Top 300 leaderboard](https://oss.imagine.art/) and earn 50 verification points.
+OSS Hub tracks merged PRs across public ImagineArt repositories. Additional
+contributors can keep earning points even when all 300 places are filled.
 
-## One-Time Setup (Applies Across All Repos)
+## How scoring works
 
-Verify your GitHub profile once at **[oss.imagine.art/verify](https://oss.imagine.art/verify)** so your merged PRs across `github.com/imagine-art` count toward the Top 100, API credits, studio merch, and your official Top 50 certificate.
+The bot proposes an impact label from the changes in your PR. Maintainers can
+correct it after review. Points go to the PR author when the PR merges.
 
-## How Scoring Works
+| Impact | Base points |
+| --- | --- |
+| Bounty | 2,000 |
+| Large | 1,000 |
+| Medium | 450 |
+| Small | 150 each for the first two in a day, 75 each for the next two, then 25 each |
+| Trivial | 50 each for the first two in a week, 25 each for the next two, then 10 each |
 
-- Points are earned from **real merged engineering impact** (`50` to `2,000 pts` per PR), never raw commit count or lines of code.
-- Real bug fixes with substantive regression tests (`impact:medium`, `+450 pts`) and new capabilities (`impact:large`, `+1,000 pts`) are uncapped.
-- See the full transparent rules in [MAINTAINERS.md](MAINTAINERS.md).
+Daily and weekly counts are separate. They apply per contributor across all
+public ImagineArt repositories. Days start at midnight UTC and weeks start on
+Monday UTC. For example, six small PRs merged in one day earn 500 points.
 
-## Quality Standards
+Each eligible PR merged before December 24, 2026 at 08:39:58 UTC keeps at least
+500 base points under the previous policy. Higher awards stand. See the
+[scoring guide](MAINTAINERS.md) for bonuses, exclusions and examples.
 
-- Keep PRs focused and tested; avoid splitting one logical fix into multiple tiny PRs.
-- AI coding assistants are welcome as long as you test, understand, and stand behind every line you submit.
-- Reproducible bug reports with exact commands and actual vs expected output earn `+150 pts` once labeled `confirmed-bug`.
+## Quality standards
+
+- Keep related changes together. Include tests and describe what the change enables.
+- Spam, duplicates and artificial splits can receive `no-points`.
+- AI coding assistants are welcome if you test, understand and stand behind every line you submit.
+- For bug reports, share exact steps, expected results and actual results.
+- If a label looks wrong, share the PR link, a short explanation and any test results with the maintainers.
