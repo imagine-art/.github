@@ -1,11 +1,13 @@
 name: ImagineArt OSS PR Bot
-run-name: PR impact ${{ inputs.number || github.event.workflow_run.head_sha }}
+run-name: PR impact ${{ inputs.number || github.event.workflow_run.head_sha || 'hourly check' }}
 
 on:
   workflow_call:
   workflow_run:
     workflows: ["PR impact request"]
     types: [completed]
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       number:
@@ -24,11 +26,11 @@ permissions:
 
 jobs:
   oss-pr-bot:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'))
+    if: github.event_name == 'schedule' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Score verified GitHub metadata
-        uses: imagine-art/.github/actions/pr-impact@09db323d43350311cbf0af6c8830ac3da921ff17
+        uses: imagine-art/.github/actions/pr-impact@85659ab161c170d0a6e36ee4810bcb060f11ba0c
         env:
           GH_TOKEN: ${{ github.token }}

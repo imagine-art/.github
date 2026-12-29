@@ -76,7 +76,12 @@ classifies the diff. Neither workflow checks out PR code or consumes PR artifact
 need normal Actions approval before the signal can run. Resolve merge conflicts first if
 GitHub cannot start the pull request workflow.
 
-For a missed PR, open **Actions → PR impact & contributor check → Run workflow** on the
+GitHub holds the signal of a first-time contributor until a maintainer approves it. An hourly
+check on the default branch labels open PRs and recent merges that still have no tier. It reads
+the diff through the API, so it needs no approval and never runs PR code. It leaves existing
+labels and maintainer decisions alone, posts no comments and never adds `batch-merged`.
+
+To label a PR sooner, open **Actions → PR impact & contributor check → Run workflow** on the
 default branch. Enter the PR number and leave the preview enabled to check the proposed
 label in the logs. Turn off the preview to fill a missing label. This also works after merge.
 Manual runs do not post onboarding comments or replace existing labels. If a maintainer
@@ -92,6 +97,9 @@ A YAML file on its own does not qualify for a large label.
 
 Run `python3 -B -m unittest discover -s tests` here before changing the bot. Pin the action in
 `.github/workflows/oss-pr-bot.yml` to the tested commit containing `actions/pr-impact`.
+
+The hourly check needs a `schedule` trigger in each repository's `pr-impact.yml`, an `if` that
+allows it, and a pin to a revision of `oss-pr-bot.yml` that supports it.
 
 ### Adding a public project
 

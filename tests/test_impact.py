@@ -1,3 +1,4 @@
+import http.client
 import json
 import os
 from pathlib import Path
@@ -172,6 +173,62 @@ class Writes(unittest.TestCase):
         self.run_label()
         self.assertEqual([w[0] for w in self.writes], ["POST", "DELETE"])
         self.assertTrue(self.writes[1][1].endswith("/impact%3Asmall"))
+
+
+class HourlyCheck(unittest.TestCase):
+    """GitHub holds the signal of a first-time contributor until a maintainer approves it."""
+
+    def item(self, number, **over):
+        return dict(pr(), number=number, merged_at=None, user={"type": "User", "login": "builder"}, **over)
+
+    def run_check(self, opened=(), closed=(), broken=(), dropped=()):
+        items = {i["number"]: i for i in [*opened, *closed]}
+        writes = []
+
+        def call(method, path, body=None):
+            if method != "GET":
+                writes.append((path.split("/issues/")[1], body))
+            elif "/pulls?state=open" in path:
+                return list(opened)
+            elif "/pulls?state=closed" in path:
+                return list(closed)
+            elif "/files?" in path:
+                return [file("README.md", ["words"])]
+            elif "/events?" in path or path.endswith("/contents"):
+                return []
+            else:
+                number = int(path.rsplit("/", 1)[1])
+                if number in dropped:
+                    raise http.client.IncompleteRead(b"")
+                return dict(items[number], head={"sha": "moved"}) if number in broken else items[number]
+
+        # The payload of a scheduled run is only documented to name its schedule.
+        with patch.dict(os.environ, GITHUB_REPOSITORY=REPO, GITHUB_EVENT_PATH="event.json"), \
+             patch.object(impact, "call", call), patch.object(impact, "onboard") as onboard, \
+             patch("builtins.open", unittest.mock.mock_open(read_data='{"schedule": "17 * * * *"}')):
+            impact.main()
+        onboard.assert_not_called()
+        return writes
+
+    def test_labels_only_prs_without_a_tier(self):
+        labelled = dict(self.item(2), labels=[{"name": "impact:large"}])
+        excluded = dict(self.item(3), labels=[{"name": "no-points"}])
+        other = dict(self.item(4), labels=[{"name": "bug"}])
+        bot = dict(self.item(5), user={"type": "Bot", "login": "dependabot[bot]"})
+        writes = self.run_check(opened=[self.item(1), labelled, excluded, other, bot])
+        self.assertEqual(writes, [("1/labels", {"labels": ["impact:trivial"]}), ("4/labels", {"labels": ["impact:trivial"]})])
+
+    def test_fills_merged_prs_but_not_closed_or_earlier_ones(self):
+        merged, closed, earlier = (dict(self.item(n), state="closed", merged_at=at) for n, at in
+                                   ((6, "2026-12-24T08:39:58Z"), (7, None), (8, "2026-12-24T08:39:57Z")))
+        self.assertEqual([w[0] for w in self.run_check(closed=[merged, closed, earlier])], ["6/labels"])
+
+    def test_one_failing_pr_does_not_stop_the_rest(self):
+        for problem in ("broken", "dropped"):
+            with self.subTest(problem):
+                writes = self.run_check(opened=[self.item(9), self.item(10)], **{problem: [9]})
+                self.assertEqual([w[0] for w in writes], ["10/labels"])
+
 
 class RecipeReview(unittest.TestCase):
     path = "recipes/video/review/summary.yaml"
