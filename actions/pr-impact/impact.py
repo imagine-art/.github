@@ -1,5 +1,6 @@
 """Label PRs from the GitHub API only. Never download a PR tree, cache or artifact."""
 import datetime
+import http.client
 import json
 import os
 import re
@@ -8,6 +9,8 @@ import urllib.request
 
 API = "https://api.github.com"
 SIGNAL = ".github/workflows/pr-impact-request.yml"
+# Impact scoring began here. Earlier merges keep their flat award, so they stay unlabeled.
+IMPACT_START = "2026-12-24T08:39:58Z"
 
 
 def call(method, path, body=None):
@@ -242,6 +245,19 @@ def label(repo, pr, dry_run=False, missing_only=False):
     return tier
 
 
+def sweep(repo):
+    """Label what the signal missed. GitHub holds it for first-time contributors until a maintainer approves."""
+    closed = call("GET", f"/repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100")
+    merged = [pr for pr in closed if (pr["merged_at"] or "") >= IMPACT_START]
+    for pr in paged(f"/repos/{repo}/pulls?state=open") + merged:
+        if pr["user"]["type"] == "Bot" or {item["name"] for item in pr["labels"]} & set(TIERS):
+            continue
+        try:
+            label(repo, pr, missing_only=True)
+        except (ValueError, OSError, http.client.HTTPException) as exc:
+            print(f"#{pr['number']} skipped until the next check: {exc}")
+
+
 def onboard(repo, pr, active_tier):
     repo_short = repo.rsplit("/", 1)[-1]
     author = pr["user"]["login"]
@@ -327,6 +343,9 @@ def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
         event = json.load(f)
+    if "schedule" in event:
+        sweep(repo)
+        return
     pr = resolve(repo, event)
     if not pr or (pr["state"] != "open" and not pr["merged_at"]):
         print("No current open or merged PR matches this run.")
