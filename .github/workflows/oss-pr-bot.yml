@@ -29,6 +29,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Score verified GitHub metadata
-        uses: imagine-art/.github/actions/pr-impact@dd7984460a922455c80cca586465199cdf45b501
+        uses: imagine-art/.github/actions/pr-impact@09db323d43350311cbf0af6c8830ac3da921ff17
         env:
           GH_TOKEN: ${{ github.token }}
