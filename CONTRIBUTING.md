@@ -8,7 +8,9 @@ contributors can keep earning points even when all 300 places are filled.
 ## How scoring works
 
 The bot proposes an impact label from the changes in your PR. Maintainers can
-correct it after review. Points go to the PR author when the PR merges.
+correct it after review. Points go to the PR author when the PR merges. If we ship
+your PR inside a combined commit, GitHub shows it as closed. We label it
+`batch-merged` and it earns the same points as a separate merge.
 
 | Impact | Base points |
 | --- | --- |
