@@ -8,7 +8,7 @@
   <a href="https://www.imagine.art"><img src="https://img.shields.io/badge/website-imagine.art-007ec6?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIvPjxlbGxpcHNlIGN4PSIxMiIgY3k9IjEyIiByeD0iNCIgcnk9IjEwIi8%2BPHBhdGggZD0iTTIgMTJoMjAiLz48L3N2Zz4%3D&amp;logoColor=white" alt="ImagineArt website" /></a>
   <a href="https://github.com/imagine-art/CreativeWorkshop-for-Agents"><img src="https://img.shields.io/badge/CreativeWorkshop-200%2B_tools-2c9938?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNMyAzaDd2N0gzek0zIDE0aDd2N0gzek0xNCAxNGg3djdoLTd6TTE0IDYuNWg3TTE3LjUgM3Y3Ii8%2BPC9zdmc%2B&amp;logoColor=white" alt="CreativeWorkshop for Agents" /></a>
   <a href="https://platform.imagine.art/?utm_source=github&amp;utm_medium=org-profile&amp;utm_campaign=org-profile&amp;utm_content=intro"><img src="https://img.shields.io/badge/API-get_key-007ec6?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIj48Y2lyY2xlIGN4PSI4IiBjeT0iMTYiIHI9IjUuNSIvPjxwYXRoIGQ9Ik0xMiAxMiAyMiAybS00IDQgMyAzbS02LTEgMiAyIi8%2BPC9zdmc%2B&amp;logoColor=white" alt="Get an ImagineArt API key" /></a>
-  <a href="https://oss.imagine.art"><img src="https://img.shields.io/badge/builders-top_100-6e48cc?style=flat&amp;logo=github&amp;logoColor=white" alt="Top 100 Builders" /></a>
+  <a href="https://oss.imagine.art"><img src="https://img.shields.io/badge/builders-top_300-6e48cc?style=flat&amp;logo=github&amp;logoColor=white" alt="Top 300 Builders" /></a>
   <a href="https://discord.gg/ETFn9MzWvG"><img src="https://img.shields.io/badge/discord-join-5865F2?style=flat&amp;logo=discord&amp;logoColor=white" alt="Join ImagineArt Discord" /></a>
 </p>
 
@@ -31,14 +31,14 @@
 
 ---
 
-## Join the Open-Source Community & Top 100 Builders
+## Join the Open-Source Community & Top 300 Builders
 
-We are building an open-source ecosystem incubated directly with ImagineArt engineers and creative teams. Claim one of the **100 Founding Builder spots** live on **[oss.imagine.art](https://oss.imagine.art)**:
+Build with ImagineArt engineers and creative teams. Track your contributions on the [Top 300 leaderboard](https://oss.imagine.art/).
 
 | Tier / Perk | What Builders Unlock |
 | :--- | :--- |
-| **Live Top 100 Recognition** | Live ranking on **[oss.imagine.art](https://oss.imagine.art)** based on contribution impact |
-| **Free API Credit Packs** | Top 50 builders earn API credits and a certificate. [See how contributions earn points](https://github.com/imagine-art/.github/blob/main/MAINTAINERS.md). |
+| **Live Top 300 Recognition** | Live ranking on **[oss.imagine.art](https://oss.imagine.art)** based on contribution impact |
+| **Free API Credit Packs** | Top 50 builders with a qualifying merged PR earn API credits and a certificate. [See how contributions earn points](https://github.com/imagine-art/.github/blob/main/MAINTAINERS.md). |
 | **Exclusive Merch Drops** | Studio merch for the Top 10 and a VIP box for the Top 3 |
 | **Career Fast-Track** | Top 10 builders get fast-track consideration for jobs at ImagineArt |
 | **Idea Incubator** | Pitch new open-source repo ideas in Discord and build them with ImagineArt architecture &amp; launch backing |

@@ -1,29 +1,60 @@
-# ImagineArt Open-Source Maintainer Scoring Guide (20 Seconds)
+# ImagineArt open-source scoring guide
 
-Every merged PR across `github.com/imagine-art` earns points on [oss.imagine.art](https://oss.imagine.art) from its `impact:*` label.
-Our org-wide bot ([oss-pr-bot.yml](.github/workflows/oss-pr-bot.yml)) labels each PR automatically by substantive diff anatomy (ignoring blank lines, comments, and fake tests) and onboards first-time contributors. You only step in when an override is needed.
+[OSS Hub](https://oss.imagine.art/) credits the author of each eligible merged PR
+in a public ImagineArt repository. The [GitHub workflow](.github/workflows/oss-pr-bot.yml)
+proposes a tier. Maintainers review the label and can correct it after merge.
+Commits, lines changed and co-author trailers do not earn separate points.
+Preserve Git authorship for everyone whose work is included.
 
-## Impact Labels
+## Impact labels
 
-| Label | Points | Criteria |
-| :--- | ---: | :--- |
-| `impact:trivial` | 50 | Docs, typos, comments, config, tiny one-line tweaks (diminishing returns after 2/week) |
-| `impact:small` | 150 | Narrow bug fix or small polish without full regression tests (diminishing returns after 2/day) |
-| `impact:medium` | 450 | Real bug fix with substantive regression tests, or solid multi-file fix (uncapped) |
-| `impact:large` | 1,000 | Net-new block, tool, or capability with tests and docs (uncapped) |
-| `impact:bounty` | 2,000 | Closes a designated `bounty` issue or fixes a security vulnerability (uncapped) |
-| `impact:standout` | +300 | Add on top for exceptional craft. Use rarely |
-| `no-points` | 0 | Revert, duplicate, sniped PR, or one piece of a split PR |
-| `confirmed-bug` | +150 | On an issue: reporter gave exact repro steps and it is confirmed on `main` (`+50` if self-fixed) |
-| `helpful-review` | +100 | Reserved for peer reviews that caught a real bug or edge case |
+| Label | Base points | Typical contribution |
+| --- | --- | --- |
+| `impact:bounty` | 2,000 | Designated bounty or qualifying security fix confirmed by a maintainer |
+| `impact:large` | 1,000 | New capability with tests and documentation |
+| `impact:medium` | 450 | Substantive tested fix or significant multi-file change |
+| `impact:small` | 150, 150, 75, 75, then 25 each per UTC day | Focused improvement or a tested new standalone recipe |
+| `impact:trivial` | 50, 50, 25, 25, then 10 each per UTC week | Typo, documentation, configuration or minor adjustment |
+| `no-points` | 0 | Spam, duplicate, revert or redundant part of an artificially split change |
 
-Commits earn `0 pts`. Lines of code earn `0 pts`. Only the verified merged outcome counts.
+Count merges by author across all public ImagineArt repositories. The daily
+counter resets at 00:00 UTC. The weekly counter resets Monday at 00:00 UTC.
+Small and trivial counts are independent. The other three tiers have no volume
+discount. Six trivial merges in the same week earn 170 points. A small or higher
+merge qualifies for reward thresholds even when its points are reduced.
 
-## Your 3 One-Click Overrides
+**Earlier contributions.** Each eligible PR merged before the impact rollout on
+December 24, 2026 at 08:39:58 UTC earns the higher of 500 points and its tier's
+base award. Earlier PRs do not consume slots under the new schedule. An earlier
+large PR keeps 1,000 points. An earlier small PR earns 500. The protection covers
+PR points only. The explicit `no-points` exclusion takes priority at any date and
+removes that PR from the scored merge count.
 
-1. **Bot under-scored or over-scored it?** Remove the bot's `impact:*` label and add the right one. The bot never overwrites a label applied by a human maintainer.
-2. **PR split into micro-PRs?** Several small PRs from one author fixing the same area within 7 days: keep one at the combined tier and label the rest `no-points`.
-3. **Spam, dummy tests, or sniped PR?** Close it, or label `no-points` if already merged.
+## Bonuses and referrals
+
+- `impact:standout` adds 300 for exceptional work. A medium or large PR marked
+  `priority`, `roadmap-bonus` or `bounty` adds 100 once. Only `impact:bounty`
+  selects the 2,000-point tier.
+- A medium or higher merge in three distinct UTC weeks earns 200 once.
+- A `confirmed-bug` issue earns its reporter 150, or 50 when the reporter fixes
+  it. Only the first three confirmed reports per person per week of creation
+  earn points. `helpful-review` is reserved and currently earns no points.
+- Verification earns 50. Eligible referrals earn 25 each up to 100 for signups
+  and 150 each up to 1,500 for referrals with a qualifying merge. Activation
+  replaces the signup award. An eligible invitee's 25 becomes 50 upon activation.
+
+## Reviewing impact
+
+1. Confirm the outcome and tests. For a label correction, replace the base tier
+   and keep unrelated labels. The bot preserves human decisions. The scorer
+   treats a missing tier as small until a label is set.
+2. For CreativeWorkshop, review a new YAML recipe separately from a configuration
+   change. Check that it combines existing operations into a distinct workflow.
+   Run it on a fixture and verify the promised outputs. A working new recipe
+   normally merits `impact:small`. A settings tweak can remain `impact:trivial`.
+3. Assess each change on its merits. A high submission count alone does not
+   justify `no-points`. For a deliberately split fix, credit the combined result
+   once. Exclude spam, duplicates and redundant pieces.
 
 ## Changing a Label After Merge
 
@@ -42,6 +73,10 @@ default branch. Enter the PR number and leave the preview enabled to check the p
 label in the logs. Turn off the preview to fill a missing label. This also works after merge.
 Manual runs do not post onboarding comments or replace existing labels. If a maintainer
 removed a tier, set its replacement manually.
+
+The bot proposes small for a new CreativeWorkshop recipe with a matching ID,
+declared inputs and outputs and at least two distinct operations in a supported
+layout. Maintainers still verify the outcome. They can correct a missed recipe.
 
 In CreativeWorkshop, a new YAML capability or recipe with an ID matching its path counts as
 a manifest when accompanied by at least 60 substantive code additions and regression tests.
