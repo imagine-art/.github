@@ -55,6 +55,24 @@ class Classification(unittest.TestCase):
                       {"filename": "tests/test_y.py", "status": "added", "additions": 100}):
             self.assertEqual(self.score(self.code, self.contract, tests), "impact:small")
 
+    def test_common_test_folders_count_as_tests(self):
+        code = file("src/client.ts", ["doWork();"] * 20)
+        for folder in ("tests", "test", "__tests__", "spec", "src/__tests__", "src/spec"):
+            with self.subTest(folder):
+                tests = file(folder + "/client.ts", ["expect(a).toBe(b);"] * 6)
+                self.assertEqual(self.score(code, tests), "impact:medium")
+        lookalike = file("src/inspec/client.ts", ["expect(a).toBe(b);"] * 6)
+        self.assertEqual(self.score(code, lookalike), "impact:small")
+
+    def test_star_lines_are_code_in_python_and_comments_elsewhere(self):
+        unpacked = ["render("] + ["    *args,", "    **options,"] * 5 + [")"]
+        self.assertEqual(self.score(file("src/render.py", unpacked)), "impact:small")
+        removed = {"filename": "src/render.py", "status": "modified",
+                   "patch": "\n".join("-" + line for line in unpacked)}
+        self.assertEqual(self.score(removed), "impact:small")
+        comment = ["/**"] + [" * Explains the module."] * 10 + [" */"]
+        self.assertEqual(self.score(file("src/render.ts", comment)), "impact:trivial")
+
 
 class Routing(unittest.TestCase):
     @patch.object(impact, "paged")
