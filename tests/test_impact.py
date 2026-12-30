@@ -55,6 +55,32 @@ class Classification(unittest.TestCase):
                       {"filename": "tests/test_y.py", "status": "added", "additions": 100}):
             self.assertEqual(self.score(self.code, self.contract, tests), "impact:small")
 
+    def test_private_members_score_like_public_ones(self):
+        lines = ["export class Queue {", *[f"  #slot{i} = {i};" for i in range(10)],
+                 *[f"  #step{i}() {{ return this.#slot{i}; }}" for i in range(10)], "}"]
+        tests = file("src/queue.test.ts", ["expect(queue.size).toBe(0);"] * 6)
+        for ext in (".js", ".mjs", ".ts", ".tsx"):
+            private = file("src/queue" + ext, lines)
+            public = file("src/queue" + ext, [s.replace("#", "") for s in lines])
+            self.assertEqual(impact.analyze_patch(private, False), impact.analyze_patch(public, False))
+            self.assertEqual(self.score(private), "impact:small")
+            self.assertEqual(self.score(private, tests), "impact:medium")
+
+    def test_removed_private_members_count_as_churn(self):
+        gone = {"filename": "src/queue.ts", "status": "modified", "patch": "\n".join(["-  #slot = 0;"] * 8)}
+        self.assertEqual(impact.analyze_patch(gone, False), (0, 8, False))
+
+    def test_hash_directives_and_attributes_are_code(self):
+        for name, line in (("a.c", "#include <stdio.h>"), ("a.h", "#define SIZE 8"),
+                           ("a.rs", "#[derive(Debug)]"), ("a.swift", "#if os(macOS)")):
+            self.assertEqual(impact.analyze_patch(file(name, [line]), False)[0], 1)
+
+    def test_comment_padding_still_scores_nothing(self):
+        for name, line in (("a.py", "# note"), ("A.PY", "#note"), ("a.sh", "# note"), ("a.rb", "# note"),
+                           ("a.ts", "// note"), ("a.mjs", "#!/usr/bin/env node"), ("a.py", "#!/usr/bin/env python3")):
+            self.assertEqual(impact.analyze_patch(file(name, [line] * 80), False)[0], 0)
+            self.assertEqual(self.score(file(name, [line] * 80)), "impact:trivial")
+
 
 class Routing(unittest.TestCase):
     @patch.object(impact, "paged")
