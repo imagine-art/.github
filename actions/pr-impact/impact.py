@@ -82,11 +82,14 @@ REAL_ASSERT_RE = re.compile(
     re.IGNORECASE,
 )
 
-def is_substantive_line(line):
+def is_substantive_line(line, path=""):
     s = line.strip()
     if not s:
         return False
-    if s.startswith(("#", "//", "/*", "*/", "*")) or s in ('"""', "'''", "{", "}", "(", ")", "[", "]"):
+    # A leading * continues a block comment in C-style languages. In Python it unpacks arguments.
+    if s.startswith("*") and not path.lower().endswith(".py"):
+        return False
+    if s.startswith(("#", "//", "/*")) or s in ('"""', "'''", "{", "}", "(", ")", "[", "]"):
         return False
     return True
 
@@ -94,6 +97,7 @@ def analyze_patch(file_obj, is_test_file):
     patch = file_obj.get("patch")
     if not patch:
         return int(file_obj.get("additions", 0)), int(file_obj.get("additions", 0)) + int(file_obj.get("deletions", 0)), False
+    path = file_obj["filename"]
     real_add = 0
     real_del = 0
     has_real_assert = False
@@ -102,7 +106,7 @@ def analyze_patch(file_obj, is_test_file):
             continue
         if raw.startswith("+"):
             content = raw[1:]
-            if not is_substantive_line(content):
+            if not is_substantive_line(content, path):
                 continue
             if is_test_file:
                 if TAUTOLOGY_RE.match(content.strip()):
@@ -111,7 +115,7 @@ def analyze_patch(file_obj, is_test_file):
                     has_real_assert = True
             real_add += 1
         elif raw.startswith("-"):
-            if is_substantive_line(raw[1:]):
+            if is_substantive_line(raw[1:], path):
                 real_del += 1
     return real_add, real_add + real_del, has_real_assert
 
@@ -164,7 +168,7 @@ def classify(repo, title, files, repo_has_tests=True):
     CODE = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".go", ".rs", ".sh", ".swift", ".c", ".cc", ".cpp", ".h", ".rb", ".java", ".kt")
     def is_test(p):
         p = p.lower()
-        return "/tests/" in "/" + p or "/test/" in "/" + p or re.search(r"(^|/)test_[^/]+$|_test\.[a-z]+$|\.test\.[a-z]+$|\.spec\.[a-z]+$", p) is not None
+        return re.search(r"(^|/)(tests?|__tests__|spec)/|(^|/)test_[^/]+$|_test\.[a-z]+$|\.test\.[a-z]+$|\.spec\.[a-z]+$", p) is not None
     def is_code(p):
         return p.lower().endswith(CODE)
 
