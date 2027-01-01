@@ -4,6 +4,7 @@ import http.client
 import json
 import os
 import re
+import sys
 import urllib.parse
 import urllib.request
 
@@ -339,7 +340,48 @@ def onboard(repo, pr, active_tier):
         call("POST", f"/repos/{repo}/issues/{pr}/comments", {"body": body})
         print(f"Posted onboarding comment for @{author}.")
 
-def main():
+
+def explain_files(payload):
+    """Score a change set from a local file. Uses the same rules as label(), no API, no token."""
+    if isinstance(payload, list):
+        files, repo, title, has_tests = payload, "", "", True
+    elif isinstance(payload, dict):
+        files = payload.get("files")
+        repo = str(payload.get("repo") or "")
+        title = str(payload.get("title") or "")
+        has_tests = bool(payload.get("repo_has_tests", True))
+    else:
+        raise ValueError("expected a list of files or an object with a files list")
+    if not isinstance(files, list) or not files:
+        raise ValueError("nothing to score: the change set is empty")
+    for f in files:
+        if not isinstance(f, dict) or not f.get("filename"):
+            raise ValueError("every file needs a filename")
+    return classify(repo, title, files, repo_has_tests=has_tests)
+
+
+def explain(argv):
+    """--explain <path>: print the tier this change set would get, and why."""
+    try:
+        path = argv[argv.index("--explain") + 1]
+    except (ValueError, IndexError):
+        print("usage: impact.py --explain <changed-files.json>", file=sys.stderr)
+        return 2
+    try:
+        with open(path, encoding="utf-8") as f:
+            payload = json.load(f)
+        tier, why = explain_files(payload)
+    except (OSError, ValueError, json.JSONDecodeError) as err:
+        print(f"cannot explain {path}: {err}", file=sys.stderr)
+        return 2
+    print(f"{tier} — {why}")
+    return 0
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if "--explain" in argv:
+        return explain(argv)
     repo = os.environ["GITHUB_REPOSITORY"]
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
         event = json.load(f)
@@ -355,7 +397,8 @@ def main():
     tier = label(repo, pr, dry, missing_only=manual)
     if tier and not manual and pr["state"] == "open":
         onboard(repo, pr, tier)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() or 0)
